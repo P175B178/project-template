@@ -1,0 +1,51 @@
+// Dev Container for the device program (device/) — VS Code builds and runs inside this container.
+// See https://containers.dev/implementors/json_reference/ for all options.
+{
+  "name": "Device",
+
+  // Build the container from the Dockerfile in this directory.
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+
+  // Additional tools installed on top of the Dockerfile.
+  // common-utils adds colored bash prompt and git integration in the terminal.
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": false,
+      "upgradePackages": false
+    }
+  },
+
+  // Extensions auto-installed inside the container.
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "twxs.cmake"
+      ]
+    }
+  },
+
+  // Creates device/.env from the sample if the developer hasn't set one up yet,
+  // before the container starts (runs on the local machine).
+  "initializeCommand": "sh .devcontainer/device/init.sh || .devcontainer\\device\\init.bat || exit 0",
+
+  // Injects device/.env into the container environment so VS Code server, terminals,
+  // tasks, and launch.json ${env:} variables all see the same values. The seccomp option
+  // lets GDB and ThreadSanitizer turn off address randomization, which Docker's default
+  // profile forbids.
+  "runArgs": ["--env-file", "${localWorkspaceFolder}/device/.env", "--security-opt", "seccomp=unconfined"],
+
+  // The SSH key for the Pi, kept in a volume that survives rebuilding the container.
+  "mounts": [
+    "source=pi-ssh,target=/root/.ssh,type=volume"
+  ],
+
+  // Open only device/ — its own .vscode/ (tasks, launch, settings) then applies.
+  // The whole repository is still mounted, one level up.
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}/device",
+
+  "remoteUser": "root"
+}

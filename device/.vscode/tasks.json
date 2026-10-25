@@ -1,0 +1,67 @@
+// VS Code tasks — run via Terminal > Run Task, or use shortcuts:
+//   Ctrl+Shift+B  → Local: Build (default build task)
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Local: Build",
+      "type": "shell",
+      "command": "cmake --preset debug && cmake --build --preset debug",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Local: Run",
+      "type": "shell",
+      "command": "./build/debug/device",
+      "dependsOn": "Local: Build",
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    // ── Pi ──
+    {
+      "label": "Pi: Deploy",
+      "type": "shell",
+      "command": "tools/pi/deploy.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "Pi: Run",
+      "type": "shell",
+      "command": "tools/pi/run.sh",
+      "dependsOn": "Pi: Deploy",
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    // ── Pi: tools ──
+    {
+      "label": "Pi: SSH",
+      "type": "shell",
+      "command": "tools/pi/connect.sh",
+      "problemMatcher": []
+    },
+    // ── Pi: one-time setup ──
+    {
+      "label": "Pi init: 1. SSH key",
+      "type": "shell",
+      "command": "tools/pi/init/01-setup-ssh.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "Pi init: 2. Bootstrap",
+      "type": "shell",
+      "command": "tools/pi/init/02-bootstrap.sh",
+      "problemMatcher": []
+    },
+    // ── Utilities ──
+    {
+      "label": "Clean all build directories",
+      "type": "shell",
+      "command": "rm -rf build/",
+      "problemMatcher": []
+    }
+  ]
+}
